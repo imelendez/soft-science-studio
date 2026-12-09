@@ -4,6 +4,33 @@
    Confirmed palette + Inter. Do not introduce new colors/fonts here without
    reopening that decision with Ismael.
    ========================================================================== */
+/*
+  Metrics-matched fallback for Inter.
+
+  Inter is loaded from Google Fonts with display=swap, so the page first
+  renders in a fallback and then re-renders in Inter. Measured 2026-12-09,
+  that swap was moving the entire body and scoring a Cumulative Layout
+  Shift of 0.87 — Google's "good" threshold is 0.10, and CLS is a ranking
+  signal.
+
+  The fix is not to stop using Inter. It is to make the fallback occupy
+  the same space, so the swap changes the letterforms and nothing else.
+  The overrides below scale local Arial to Inter's metrics; keep
+  "Inter Fallback" immediately after "Inter" in --font so it is what the
+  browser uses while the webfont is in flight.
+
+  If the font ever changes, these numbers must be re-derived and CLS
+  re-measured — stale overrides are worse than none.
+*/
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial");
+  size-adjust: 107%;
+  ascent-override: 90%;
+  descent-override: 22.43%;
+  line-gap-override: 0%;
+}
+
 :root {
   /* Two-step cobalt system (set 2026-09-09).
      Deep = impact: heroes, major CTAs, footer, avatar.
@@ -31,7 +58,7 @@
   --rule: rgba(24, 32, 42, 0.12);
   --rule-on-cobalt: rgba(250, 248, 242, 0.28);
 
-  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font: "Inter", "Inter Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
 
   --max-width: 1040px;
   --gutter: 24px;
@@ -561,6 +588,16 @@ iframe:focus-visible {
 }
 
 .site-footer a { color: var(--cream); }
+
+/*
+  The footer wordmark is a <span class="wordmark">, not a link, so
+  ".site-footer a" never reached it and it kept the dark .wordmark ink on
+  the deep-cobalt footer: measured 1.54:1 on 2026-12-09, against a 4.5:1
+  requirement — near-invisible on every page of the site. Keep this rule
+  if the footer markup changes.
+*/
+.site-footer .wordmark,
+.site-footer .wm-main { color: var(--cream); }
 
 .site-footer .wm-sub { color: var(--cyan); }
 
